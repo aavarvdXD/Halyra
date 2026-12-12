@@ -68,5 +68,3 @@ fun Ico(icon: ImageVector, tint: Color = Theme.textDim, size: Dp = 18.dp, modifi
         colorFilter = ColorFilter.tint(tint)
     )
 }
-
-@Composable
