@@ -14,9 +14,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import javax.swing.JFileChooser
 import com.aavarvd.halyra.ui.AppColors
 import com.aavarvd.halyra.ui.AppFonts
-import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun SettingsScreen(
@@ -53,12 +53,14 @@ fun SettingsScreen(
             OutlinedTextField(
                 value = state.searchQuery,
                 onValueChange = state::updateSearch,
-                modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text("Search Settings", fontSize = 12.sp) },
+                modifier = Modifier
+                    .fillMaxWidth(),
+                placeholder = { Text("Search Settings", fontSize = 14.sp) },
                 singleLine = true,
                 textStyle = LocalTextStyle.current.copy(
                     color = AppColors.Text,
-                    fontSize = 13.sp
+                    fontFamily = AppFonts.Inter,
+                    fontSize = 16.sp
                 ),
                 colors = TextFieldDefaults.outlinedTextFieldColors(
                     textColor = AppColors.Text,
@@ -108,7 +110,7 @@ fun SettingsScreen(
                                     }
                                     .padding(
                                         horizontal = 10.dp,
-                                        vertical = 9.dp
+                                        vertical = 4.dp
                                     ),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
@@ -127,7 +129,7 @@ fun SettingsScreen(
 
             Text(
                 text = "Halyra",
-                color = Color(0xFF7777777),
+                color = Color(0xFF777777),
                 fontSize = 11.sp,
                 modifier = Modifier.padding(
                     start = 8.dp,
@@ -155,12 +157,81 @@ fun SettingsScreen(
 
             Spacer(Modifier.height(20.dp))
 
-            Text(
-                text = "This settings page hasn't been implemented yet",
-                color = Color(0xFF888888),
-                fontSize = 13.sp,
-                fontFamily = AppFonts.Inter,
-            )
+            when (state.selectedCategory) {
+                SettingsCategory.INTERPRETER -> {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        Text(
+                            text = "Python executable",
+                            color = AppColors.Text,
+                            fontFamily = AppFonts.Inter,
+                            fontSize = 14.sp,
+                        )
+
+                        Text(
+                            text = "Select the Python interpreter Halyra will use to run the scripts.",
+                            color = Color(0xFF888888),
+                            fontSize = 12.sp,
+                            fontFamily = AppFonts.Inter,
+                        )
+
+                        OutlinedTextField(
+                            value = state.interpreterPath,
+                            onValueChange = state::updateInterpreterPath,
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            textStyle = LocalTextStyle.current.copy(
+                                color = AppColors.Text,
+                                fontSize = 13.sp,
+                            ),
+                            colors = TextFieldDefaults.outlinedTextFieldColors(
+                                textColor = AppColors.Text,
+                                cursorColor = AppColors.Text,
+                                focusedBorderColor = AppColors.Divider,
+                                unfocusedBorderColor = Color(0xFF454545),
+                            )
+                        )
+
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Button(
+                                onClick = {
+                                    val chooser = JFileChooser()
+                                    chooser.dialogTitle = "Select Python Interpreter"
+
+                                    if (chooser.showOpenDialog(null) == JFileChooser.APPROVE_OPTION) {
+                                        state.updateInterpreterPath(
+                                            chooser.selectedFile.absolutePath
+                                        )
+                                    }
+                                }
+                            ) {
+                                Text("Browse")
+                            }
+
+                            Button(
+                                onClick = {
+                                    state.saveInterpreterPath()
+                                }
+                            ) {
+                                Text("Save")
+                            }
+                        }
+                    }
+                }
+
+                else -> {
+                    Text(
+                        text = "This settings page hasn't been implemented yet",
+                        color = Color(0xFF888888),
+                        fontSize = 13.sp,
+                        fontFamily = AppFonts.Inter,
+                    )
+                }
+            }
         }
     }
 }
