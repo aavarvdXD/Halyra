@@ -14,8 +14,15 @@ import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material.icons.filled.VideoFile
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import java.awt.Desktop
+import java.io.IOException
+import java.nio.file.DirectoryNotEmptyException
+import java.nio.file.FileVisitResult
 import java.nio.file.Files
+import java.nio.file.LinkOption
 import java.nio.file.Path
+import java.nio.file.SimpleFileVisitor
+import java.nio.file.StandardCopyOption
 import java.nio.file.attribute.BasicFileAttributes
 import java.time.Instant
 import java.time.ZoneId
@@ -124,4 +131,100 @@ fun iconFor(e: FileEntry): IconSpec {
 
         else -> IconSpec(Icons.Filled.InsertDriveFile, Theme.file)
     }
+}
+
+fun uniqueTarget(dir: Path, name: String, copy: Boolean = true): Path {
+    var t = dir.resolve(name)
+    if(!Files.exists(t, LinkOption.NOFOLLOW_LINKS)) return t
+
+    val dot = name.lastIndexOf('.')
+    val base = if (dot > 0) name.substring(0, dot) else name
+    val ext = if (dot > 0) name.substring(dot) else ""
+    val tag = if (copy) "copy" else ""
+    var i = if (copy) 1 else 2
+    while (true) {
+        val canditate = if (i == 1) "$base$tag$ext" else "$base$tag $i$ext"
+        t = dir.resolve(canditate)
+        if (!Files.exists(t, LinkOption.NOFOLLOW_LINKS)) return t
+        i++
+    }
+}
+
+fun copyRecursive(src: Path, dst: Path) {
+    if (Files.isDirectory(src, LinkOption.NOFOLLOW_LINKS)) {
+        Files.walkFileTree(src, object : SimpleFileVisitor<Path>() {
+            override fun preVisitDirectory(dir: Path, attrs: BasicFileAttributes): FileVisitResult {
+                Files.createDirectories(dst.resolve(src.relativize(dir).toString()))
+                return FileVisitResult.CONTINUE
+            }
+
+            override fun visitFile(file: Path, attrs: BasicFileAttributes): FileVisitResult {
+                Files.copy(
+                    file, dst.resolve(src.relativize(file).toString()),
+                    StandardCopyOption.COPY_ATTRIBUTES, LinkOption.NOFOLLOW_LINKS
+                )
+                return FileVisitResult.CONTINUE
+            }
+        })
+    } else {
+        Files.copy(src, dst, StandardCopyOption.COPY_ATTRIBUTES)
+    }
+}
+
+fun deleteRecursive(p : Path) {
+    if (Files.isDirectory(p, LinkOption.NOFOLLOW_LINKS)) {
+        Files.walkFileTree(p, object : SimpleFileVisitor<Path>() {
+            override fun visitFile(file: Path, attrs: BasicFileAttributes): FileVisitResult {
+                Files.delete(file)
+                return FileVisitResult.CONTINUE
+            }
+
+            override fun postVisitDirectory(dir: Path, exc: IOException?): FileVisitResult {
+                Files.delete(dir)
+                return FileVisitResult.CONTINUE
+            }
+        })
+    } else {
+        Files.delete(p)
+    }
+}
+
+fun movePath(src: Path, dst: Path) {
+    try {
+        Files.move(src, dst)
+    } catch (_: DirectoryNotEmptyException) {
+        copyRecursive(src, dst)
+        deleteRecursive(dst)
+    }
+}
+
+fun moveToTrash(p: Path): Boolean {
+    try {
+        if (Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.MOVE_TO_TRASH))
+            return Desktop.getDesktop().moveToTrash(p.toFile())
+    } catch (_: Exception) { }
+
+    return try {
+        val pr = ProcessBuilder("gio", "trash", p.toString()).redirectErrorStream(true).start()
+        pr.waitFor() == 0
+    } catch (_: Exception) { false }
+}
+
+fun openWithSystem(p: Path): Boolean {
+    try {
+        if (Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.OPEN)) {
+            Desktop.getDesktop().open(p.toFile())
+            return true
+        }
+    } catch (_: Exception) { }
+    return try {
+        val os = System.getProperty("os.name").lowercase()
+        val cmd = when {
+            os.startsWith("windows") -> listOf("cmd", "/c", "start", "", p.toString())
+            os.startsWith("mac") -> listOf("open", p.toString())
+            else -> listOf("xdg-open", p.toString())
+        }
+        ProcessBuilder(cmd).start()
+        true
+    } catch (_: Exception) { false }
 }
