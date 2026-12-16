@@ -14,27 +14,41 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.input.key.*
 import androidx.compose.ui.input.pointer.*
-import androidx.compose.ui.res.loadImageBitmap
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aavarvd.halyra.AppState
 import com.aavarvd.halyra.io.FileManager
+import com.github.weisj.jsvg.parser.SVGLoader
+import java.awt.RenderingHints
+import java.awt.image.BufferedImage
 import java.io.File
-import java.io.InputStream
+import kotlin.math.ceil
 
 private fun loadIcon(name: String): ImageBitmap {
-    val stream: InputStream =
-        Thread.currentThread()
-            .contextClassLoader
-            .getResourceAsStream("images/$name")
-            ?: error("Could not find icon: images/$name")
+    val url = Thread.currentThread()
+        .contextClassLoader
+        .getResource("images/$name")
+        ?: error("Could not find icon: images/$name")
 
-    return stream.use {
-        loadImageBitmap(it)
-    }
+    val document = SVGLoader().load(url)
+        ?: error("Could not parse SVG: $name")
+
+    val svgSize = document.size()
+    val width = ceil(svgSize.width.toDouble()).toInt().coerceAtLeast(1)
+    val height = ceil(svgSize.height.toDouble()).toInt().coerceAtLeast(1)
+    val image = BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB)
+    val graphics = image.createGraphics()
+
+    graphics.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
+    graphics.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE)
+    document.render(null, graphics)
+    graphics.dispose()
+
+    return image.toComposeImageBitmap()
 }
 
 data class FileItem(val file: File, val level: Int)
@@ -47,14 +61,14 @@ fun FileTree(
     fileManager: FileManager,
     modifier: Modifier = Modifier
 ) {
-    val pythonIcon = remember { loadIcon("python.png") }
-    val folderIcon = remember { loadIcon("folder.png") }
-    val fileIcon = remember { loadIcon("file.png") }
-    val textIcon = remember { loadIcon("text_dark.png") }
-    val gitignoreIcon = remember { loadIcon("gitignore.png") }
-    val xmlIcon = remember { loadIcon("xml_dark.png") }
-    val jsonIcon = remember { loadIcon("json.png") }
-    val mdIcon = remember { loadIcon("markdown.png") }
+    val pythonIcon = remember { loadIcon("python.svg") }
+    val folderIcon = remember { loadIcon("folder.svg") }
+    val fileIcon = remember { loadIcon("file.svg") }
+    val textIcon = remember { loadIcon("text.svg") }
+    val gitignoreIcon = remember { loadIcon("gitignore.svg") }
+    val xmlIcon = remember { loadIcon("xml.svg") }
+    val jsonIcon = remember { loadIcon("json.svg") }
+    val mdIcon = remember { loadIcon("markdown.svg") }
 
     var expandedPaths by remember { mutableStateOf(setOf(root.absolutePath)) }
 
