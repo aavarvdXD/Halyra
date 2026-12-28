@@ -10,7 +10,6 @@ import androidx.compose.runtime.*
 
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.focus.FocusRequester
@@ -19,6 +18,7 @@ import androidx.compose.ui.input.key.*
 import androidx.compose.ui.draw.clip
 
 import com.aavarvd.halyra.ui.AppFonts
+import com.aavarvd.halyra.ui.AppColors
 
 @Composable
 fun FindBar(
@@ -44,7 +44,7 @@ fun FindBar(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(Color(0xFF3C3F41))
+            .background(AppColors.Panel)
             .padding(8.dp)
     ) {
         // Find row
@@ -53,7 +53,7 @@ fun FindBar(
         ) {
             Text(
                 text = "Find:",
-                color = Color(0xFFBBBBBB),
+                color = AppColors.Text,
                 fontFamily = AppFonts.Inter,
                 fontSize = 12.sp,
                 modifier = Modifier.width(50.dp)
@@ -66,15 +66,15 @@ fun FindBar(
                 onValueChange = onQueryChange,
                 singleLine = true,
                 textStyle = LocalTextStyle.current.copy(
-                    color = Color.White,
+                    color = AppColors.Text,
                     fontSize = 12.sp,
                     fontFamily = AppFonts.JBMono
                 ),
-                cursorBrush = androidx.compose.ui.graphics.SolidColor(Color.White),
+                cursorBrush = androidx.compose.ui.graphics.SolidColor(AppColors.Cursor),
                 modifier = Modifier
                     .width(200.dp)
                     .clip(RoundedCornerShape(4.dp))
-                    .background(Color(0xFF2B2B2B))
+                    .background(AppColors.Background)
                     .focusRequester(queryFocusRequester)
                     .padding(horizontal = 6.dp, vertical = 4.dp)
                     .onKeyEvent { event ->
@@ -106,14 +106,14 @@ fun FindBar(
                 onClick = onPrevious,
                 modifier = Modifier.padding(0.dp)
             ) {
-                Text("↑", color = Color(0xFFBBBBBB), fontSize = 12.sp)
+                Text("↑", color = AppColors.Text, fontSize = 12.sp)
             }
 
             TextButton(
                 onClick = onNext,
                 modifier = Modifier.padding(0.dp)
             ) {
-                Text("↓", color = Color(0xFFBBBBBB), fontSize = 12.sp)
+                Text("↓", color = AppColors.Text, fontSize = 12.sp)
             }
 
             if (replaceMode) {
@@ -121,14 +121,14 @@ fun FindBar(
                     onClick = onReplace,
                     modifier = Modifier.padding(0.dp)
                 ) {
-                    Text("Replace", color = Color(0xFFBBBBBB), fontSize = 10.sp)
+                    Text("Replace", color = AppColors.Text, fontSize = 10.sp)
                 }
 
                 TextButton(
                     onClick = onReplaceAll,
                     modifier = Modifier.padding(0.dp)
                 ) {
-                    Text("All", color = Color(0xFFBBBBBB), fontSize = 10.sp)
+                    Text("All", color = AppColors.Text, fontSize = 10.sp)
                 }
             }
 
@@ -138,7 +138,7 @@ fun FindBar(
                 onClick = onClose,
                 modifier = Modifier.padding(0.dp)
             ) {
-                Text("✕", color = Color(0xFFBBBBBB), fontSize = 12.sp)
+                Text("✕", color = AppColors.Text, fontSize = 12.sp)
             }
         }
 
@@ -151,7 +151,7 @@ fun FindBar(
             ) {
                 Text(
                     text = "Replace:",
-                    color = Color(0xFFBBBBBB),
+                    color = AppColors.Text,
                     fontFamily = AppFonts.Inter,
                     fontSize = 12.sp,
                     modifier = Modifier.width(50.dp)
@@ -164,15 +164,15 @@ fun FindBar(
                     onValueChange = onReplaceTextChange,
                     singleLine = true,
                     textStyle = LocalTextStyle.current.copy(
-                        color = Color.White,
+                        color = AppColors.Text,
                         fontSize = 12.sp,
                         fontFamily = AppFonts.JBMono
                     ),
-                    cursorBrush = androidx.compose.ui.graphics.SolidColor(Color.White),
+                    cursorBrush = androidx.compose.ui.graphics.SolidColor(AppColors.Cursor),
                     modifier = Modifier
                         .width(200.dp)
                         .clip(RoundedCornerShape(4.dp))
-                        .background(Color(0xFF2B2B2B))
+                        .background(AppColors.Background)
                         .focusRequester(replaceFocusRequester)
                         .padding(horizontal = 6.dp, vertical = 4.dp)
                         .onKeyEvent { event ->

@@ -6,16 +6,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.aavarvd.halyra.AppState
 import com.aavarvd.halyra.io.FileManager
-import com.aavarvd.halyra.io.saveFile
-import com.aavarvd.halyra.io.saveFileAs
 
 @Composable
 fun ExitConfirmationDialog(
     appState: AppState,
+    fileManager: FileManager,
     onCloseRequest: () -> Unit,
     onCloseCancelled: () -> Unit
 ) {
@@ -29,20 +27,10 @@ fun ExitConfirmationDialog(
         confirmButton = {
             Button(
                 onClick = {
-                    appState.tabs.forEachIndexed { index, tab ->
-                        if (tab.isModified) {
-                            if (tab.file != null) {
-                                saveFile(tab.file, tab.text.text)
-                            } else {
-                                appState.activeTabIndex = index
-                                saveFileAs(tab.text.text)?.let {
-                                    appState.tabs[index] = tab.copy(file = it, lastSavedText = tab.text.text)
-                                }
-                            }
-                        }
+                    fileManager.saveModifiedTabsThen {
+                        appState.showExitConfirmation = false
+                        onCloseRequest()
                     }
-                    appState.showExitConfirmation = false
-                    onCloseRequest()
                 }
             ) {
                 Text("Save All and Exit")
@@ -56,7 +44,7 @@ fun ExitConfirmationDialog(
                         onCloseRequest()
                     },
                     colors = ButtonDefaults.buttonColors(
-                        backgroundColor = Color.Gray
+                        backgroundColor = AppColors.HoverStrong
                     )
                 ) {
                     Text("Exit Without Saving")
@@ -73,6 +61,6 @@ fun ExitConfirmationDialog(
             }
         },
         backgroundColor = AppColors.Background,
-        contentColor = Color.White
+        contentColor = AppColors.Text
     )
 }

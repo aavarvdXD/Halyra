@@ -2,13 +2,16 @@ package com.aavarvd.halyra
 
 import androidx.compose.foundation.VerticalScrollbar
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollbarAdapter
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.*
 import androidx.compose.ui.platform.LocalDensity
@@ -24,6 +27,7 @@ import com.aavarvd.halyra.io.PythonRunner
 import com.aavarvd.halyra.ui.*
 import com.aavarvd.halyra.AppState.BottomPanelTab
 import com.aavarvd.halyra.settings.SettingsWindow
+import com.aavarvd.halyra.explorer.ExplorerPickerDialog
 
 @Composable
 fun WindowScope.App(
@@ -69,15 +73,7 @@ fun WindowScope.App(
         lineHeight = 20.sp,
     )
 
-    MaterialTheme(
-        colors = darkColors(
-            primary = AppColors.Divider,
-            background = AppColors.Background,
-            surface = AppColors.Background,
-            onPrimary = Color.White,
-            onBackground = AppColors.Text
-        )
-    ) {
+    AppTheme {
         Box(modifier = Modifier.fillMaxSize()) {
             Column(modifier = Modifier.fillMaxSize()) {
                 if (useCustomTitlebar) {
@@ -238,11 +234,25 @@ fun WindowScope.App(
                             }
 
                             val lineCount = activeTab.text.text.lineSequence().count().coerceAtLeast(1)
+                            val editorSurfaceShape = RoundedCornerShape(8.dp)
 
-                            Row(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                            Row(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxWidth()
+                                    .padding(8.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
                                 EditorLineNumbers(lineCount, editorState, editorTextStyle)
 
-                                Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
+                                Box(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .fillMaxHeight()
+                                        .clip(editorSurfaceShape)
+                                        .background(AppColors.Background)
+                                        .border(1.dp, AppColors.Divider, editorSurfaceShape)
+                                ) {
                                     EditorPane(activeTab, editorState, editorInputHandler, editorTextStyle, Modifier.fillMaxSize())
 
                                     VerticalScrollbar(
@@ -285,7 +295,7 @@ fun WindowScope.App(
         }
 
         if (appState.showExitConfirmation)
-            ExitConfirmationDialog(appState, handleCloseRequest, onCloseCancelled)
+            ExitConfirmationDialog(appState, fileManager, handleCloseRequest, onCloseCancelled)
 
 
         if (appState.showFolderSelectionWarning)
@@ -294,6 +304,19 @@ fun WindowScope.App(
 
         if (appState.showNewFileDialog)
             NewFileDialog(appState, fileManager)
+
+        appState.explorerRequest?.let { request ->
+            ExplorerPickerDialog(
+                mode = request.mode,
+                initialDirectory = request.initialDirectory?.toPath(),
+                suggestedName = request.suggestedName,
+                onDismissRequest = { appState.explorerRequest = null },
+                onSelected = { path ->
+                    appState.explorerRequest = null
+                    request.onSelected(path.toFile())
+                },
+            )
+        }
 
         if (showSettings)
             SettingsWindow(
@@ -341,20 +364,20 @@ private fun NoFileOpenedView() {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 text = "No file opened",
-                color = Color(0xFF888888),
+                color = AppColors.TextDim,
                 fontSize = 20.sp,
                 fontFamily = AppFonts.Inter
             )
             Spacer(modifier = Modifier.height(16.dp))
             Text(
                 text = "Ctrl+N to create a new file",
-                color = Color(0xFF666666),
+                color = AppColors.TextFaint,
                 fontSize = 14.sp,
                 fontFamily = AppFonts.Inter
             )
             Text(
                 text = "Ctrl+O to open a file",
-                color = Color(0xFF666666),
+                color = AppColors.TextFaint,
                 fontSize = 14.sp,
                 fontFamily = AppFonts.Inter
             )

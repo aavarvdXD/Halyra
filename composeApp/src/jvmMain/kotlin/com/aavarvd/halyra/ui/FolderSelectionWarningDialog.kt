@@ -2,7 +2,6 @@ package com.aavarvd.halyra.ui
 
 import androidx.compose.material.*
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Color
 import com.aavarvd.halyra.AppState
 
 @Composable
@@ -23,6 +22,6 @@ fun FolderSelectionWarningDialog(appState: AppState) {
             }
         },
         backgroundColor = AppColors.Background,
-        contentColor = Color.White
+        contentColor = AppColors.Text
     )
 }

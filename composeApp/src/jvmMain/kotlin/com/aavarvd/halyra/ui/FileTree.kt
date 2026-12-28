@@ -89,12 +89,12 @@ fun FileTree(
         modifier = modifier
             .fillMaxHeight()
             .width(250.dp)
-            .background(Color(0xFF2B2B2B))
+            .background(AppColors.Panel)
             .padding(top = 8.dp)
     ) {
         Text(
             text = "PROJECT",
-            color = Color(0xFFBBBBBB),
+            color = AppColors.Text,
             fontSize = 11.sp,
             fontFamily = AppFonts.Inter,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
@@ -188,7 +188,7 @@ private fun FileNode(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(if (isSelected) Color(0xFF2D5E8C) else Color.Transparent)
+                .background(if (isSelected) AppColors.Selection else Color.Transparent)
                 .onPointerEvent(PointerEventType.Press) {
                     val isRightClick = it.button == PointerButton.Secondary
                     if (isRightClick) {
@@ -221,7 +221,7 @@ private fun FileNode(
                 Icon(
                     imageVector = if (isExpanded) Icons.Default.KeyboardArrowDown else Icons.Default.KeyboardArrowRight,
                     contentDescription = null,
-                    tint = Color(0xFFAFB1B3),
+                    tint = AppColors.TextDim,
                     modifier = Modifier.size(16.dp)
                 )
             } else {
@@ -247,7 +247,7 @@ private fun FileNode(
 
             Text(
                 text = file.name,
-                color = if (isSelected) Color.White else Color(0xFFBBBBBB),
+                color = AppColors.Text,
                 fontSize = 13.sp,
                 fontFamily = AppFonts.Inter,
                 maxLines = 1,
@@ -265,7 +265,7 @@ private fun FileNode(
             }) {
                 Text("Open")
             }
-            Divider(color = Color(0xFF4B4B4B))
+            Divider(color = AppColors.Divider)
             DropdownMenuItem(onClick = {
                 showContextMenu = false
                 appState.newFileParent = if (isDirectory) file else file.parentFile
@@ -273,7 +273,7 @@ private fun FileNode(
             }) {
                 Text("New File")
             }
-            Divider(color = Color(0xFF4B4B4B))
+            Divider(color = AppColors.Divider)
             DropdownMenuItem(onClick = {
                 showContextMenu = false
                 fileManager.copyFiles(appState.selectedFiles.toList(), cut = true)
@@ -295,7 +295,7 @@ private fun FileNode(
             ) {
                 Text("Paste")
             }
-            Divider(color = Color(0xFF4B4B4B))
+            Divider(color = AppColors.Divider)
             DropdownMenuItem(onClick = {
                 showContextMenu = false
                 fileManager.deleteFiles(appState.selectedFiles.toList())

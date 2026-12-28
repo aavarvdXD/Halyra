@@ -3,12 +3,20 @@ package com.aavarvd.halyra
 import androidx.compose.foundation.ScrollState
 import androidx.compose.runtime.*
 import com.aavarvd.halyra.editor.EditorTab
+import com.aavarvd.halyra.explorer.ExplorerPickerMode
 import com.aavarvd.halyra.editor.search.SearchState
 import com.aavarvd.halyra.io.PythonProcess
 import kotlinx.coroutines.Job
 import java.io.File
 import com.aavarvd.halyra.io.ShellProcess
 import kotlinx.coroutines.launch
+
+data class ExplorerRequest(
+    val mode: ExplorerPickerMode,
+    val initialDirectory: File?,
+    val suggestedName: String = "",
+    val onSelected: (File) -> Unit,
+)
 
 class AppState {
     val tabs = mutableStateListOf<EditorTab>()
@@ -34,6 +42,7 @@ class AppState {
     var isCutOperation by mutableStateOf(false)
     var showNewFileDialog by mutableStateOf(false)
     var showFolderPickerDialog by mutableStateOf(false)
+    var explorerRequest by mutableStateOf<ExplorerRequest?>(null)
     var newFileParent by mutableStateOf<java.io.File?>(null)
     var isLoadingFile by mutableStateOf(false)
     var loadingFileName by mutableStateOf<String?>(null)

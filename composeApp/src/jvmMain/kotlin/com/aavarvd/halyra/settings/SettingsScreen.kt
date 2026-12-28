@@ -14,15 +14,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import javax.swing.JFileChooser
+import com.aavarvd.halyra.explorer.ExplorerPickerDialog
+import com.aavarvd.halyra.explorer.ExplorerPickerMode
 import com.aavarvd.halyra.ui.AppColors
 import com.aavarvd.halyra.ui.AppFonts
+import java.io.File
 
 @Composable
 fun SettingsScreen(
     state: SettingsState,
     onClose: () -> Unit,
 ) {
+    var showInterpreterPicker by remember { mutableStateOf(false) }
     val categories = SettingsCategory.values()
         .filter {
             it.title.contains(state.searchQuery, ignoreCase = true) ||
@@ -38,7 +41,7 @@ fun SettingsScreen(
             modifier = Modifier
                 .width(250.dp)
                 .fillMaxHeight()
-                .background(Color(0xFF252525))
+                .background(AppColors.Panel)
                 .padding(12.dp)
         ) {
             Text(
@@ -66,7 +69,7 @@ fun SettingsScreen(
                     textColor = AppColors.Text,
                     cursorColor = AppColors.Text,
                     focusedBorderColor = AppColors.Divider,
-                    unfocusedBorderColor = Color(0xFF454545),
+                    unfocusedBorderColor = AppColors.Divider,
                 )
             )
 
@@ -82,7 +85,7 @@ fun SettingsScreen(
                     .forEach { (group, items) ->
                         Text(
                             text = group.uppercase(),
-                            color = Color(0xFF888888),
+                            color = AppColors.TextDim,
                             fontSize = 10.sp,
                             fontFamily = AppFonts.Inter,
                             modifier = Modifier.padding(
@@ -101,7 +104,7 @@ fun SettingsScreen(
                                     .fillMaxWidth()
                                     .padding(vertical = 2.dp)
                                     .background(
-                                        if (selected) Color(0xFF3D4652)
+                                        if (selected) AppColors.Selection
                                         else Color.Transparent,
                                         RoundedCornerShape(5.dp)
                                     )
@@ -116,7 +119,7 @@ fun SettingsScreen(
                             ) {
                                 Text(
                                     text = category.title,
-                                    color = if (selected) Color.White else AppColors.Text,
+                                    color = AppColors.Text,
                                     fontFamily = AppFonts.Inter,
                                     fontSize = 13.sp,
                                 )
@@ -125,11 +128,11 @@ fun SettingsScreen(
                     }
             }
 
-            Divider(color = Color(0xFF454545))
+            Divider(color = AppColors.Divider)
 
             Text(
                 text = "Halyra",
-                color = Color(0xFF777777),
+                color = AppColors.TextFaint,
                 fontSize = 11.sp,
                 modifier = Modifier.padding(
                     start = 8.dp,
@@ -153,7 +156,7 @@ fun SettingsScreen(
 
             Spacer(Modifier.height(20.dp))
 
-            Divider(color = Color(0xFF454545))
+            Divider(color = AppColors.Divider)
 
             Spacer(Modifier.height(20.dp))
 
@@ -172,7 +175,7 @@ fun SettingsScreen(
 
                         Text(
                             text = "Select the Python interpreter Halyra will use to run the scripts.",
-                            color = Color(0xFF888888),
+                            color = AppColors.TextDim,
                             fontSize = 12.sp,
                             fontFamily = AppFonts.Inter,
                         )
@@ -190,7 +193,7 @@ fun SettingsScreen(
                                 textColor = AppColors.Text,
                                 cursorColor = AppColors.Text,
                                 focusedBorderColor = AppColors.Divider,
-                                unfocusedBorderColor = Color(0xFF454545),
+                                unfocusedBorderColor = AppColors.Divider,
                             )
                         )
 
@@ -198,16 +201,7 @@ fun SettingsScreen(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             Button(
-                                onClick = {
-                                    val chooser = JFileChooser()
-                                    chooser.dialogTitle = "Select Python Interpreter"
-
-                                    if (chooser.showOpenDialog(null) == JFileChooser.APPROVE_OPTION) {
-                                        state.updateInterpreterPath(
-                                            chooser.selectedFile.absolutePath
-                                        )
-                                    }
-                                }
+                                onClick = { showInterpreterPicker = true }
                             ) {
                                 Text("Browse")
                             }
@@ -226,12 +220,28 @@ fun SettingsScreen(
                 else -> {
                     Text(
                         text = "This settings page hasn't been implemented yet",
-                        color = Color(0xFF888888),
+                        color = AppColors.TextDim,
                         fontSize = 13.sp,
                         fontFamily = AppFonts.Inter,
                     )
                 }
             }
         }
+    }
+
+    if (showInterpreterPicker) {
+        val interpreter = File(state.interpreterPath)
+        val initialDirectory = (if (interpreter.isDirectory) interpreter else interpreter.parentFile)
+            ?.takeIf { it.isDirectory }
+            ?.toPath()
+        ExplorerPickerDialog(
+            mode = ExplorerPickerMode.OPEN_FILE,
+            initialDirectory = initialDirectory,
+            onDismissRequest = { showInterpreterPicker = false },
+            onSelected = { path ->
+                state.updateInterpreterPath(path.toString())
+                showInterpreterPicker = false
+            },
+        )
     }
 }

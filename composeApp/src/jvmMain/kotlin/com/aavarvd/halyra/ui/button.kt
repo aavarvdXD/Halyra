@@ -11,7 +11,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.background
 
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -29,26 +28,10 @@ fun AppButton(
     val interactionSource = remember { MutableInteractionSource() }
     val hovered by interactionSource.collectIsHoveredAsState()
 
-    /*Button(
-        onClick = onClick,
-        elevation = ButtonDefaults.elevation(0.dp),
-        shape = RoundedCornerShape(4.dp),
-
-        colors = ButtonDefaults.buttonColors(
-            backgroundColor = if (hovered) Color(0xFF515151) else Color(0xFF2B2B2B),
-            contentColor = Color.White
-        )
-    ) {
-        Text(
-            text = text,
-            fontFamily = AppFonts.Inter
-        )
-    }*/
-
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(4.dp))
-            .background(if (hovered) Color(0xFF515151) else Color(0xFF2B2B2B))
+            .background(if (hovered) AppColors.HoverStrong else AppColors.Panel)
             .hoverable(interactionSource)
             .clickable(
                 interactionSource,
@@ -61,7 +44,7 @@ fun AppButton(
     ) {
         Text(
             text = text,
-            color = Color.White,
+            color = AppColors.Text,
             fontFamily = AppFonts.Inter
         )
     }

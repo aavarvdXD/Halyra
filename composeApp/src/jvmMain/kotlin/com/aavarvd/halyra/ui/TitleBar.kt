@@ -10,7 +10,6 @@ import androidx.compose.foundation.hoverable
 
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.*
 import androidx.compose.ui.window.WindowState
 import androidx.compose.ui.window.WindowPlacement
@@ -34,7 +33,7 @@ fun WindowScope.AppTitleBar(
         modifier = Modifier
             .fillMaxWidth()
             .height(32.dp)
-            .background(Color(0xFF2B2B2B))
+            .background(AppColors.Panel)
     ) {
         WindowDraggableArea {
             Box(modifier = Modifier.fillMaxSize())
@@ -46,7 +45,7 @@ fun WindowScope.AppTitleBar(
         ) {
             Text(
                 text = "Halyra",
-                color = Color(0xFF56b5c3),
+                color = AppColors.AccentText,
                 fontFamily = AppFonts.Inter,
                 modifier = Modifier.padding(start = 12.dp)
             )
@@ -88,16 +87,16 @@ fun TitleBarButton(
             .clickable { onClick() }
             .background(
                 when {
-                    hovered && text == "✕" -> Color(0xFFB22222)
-                    hovered -> Color(0xFF515151)
-                    else -> Color(0xFF2B2B2B)
+                    hovered && text == "✕" -> AppColors.Danger
+                    hovered -> AppColors.HoverStrong
+                    else -> AppColors.Panel
                 }
             ),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = text,
-            color = Color.White,
+            color = AppColors.Text,
             fontFamily = AppFonts.Inter
         )
     }

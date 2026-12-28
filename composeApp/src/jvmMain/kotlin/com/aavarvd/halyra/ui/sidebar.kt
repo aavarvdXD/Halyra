@@ -75,14 +75,14 @@ private fun SidebarButton(
         tooltip = {
             Surface(
                 modifier = Modifier.padding(8.dp),
-                color = Color(0xFF323232),
+                color = AppColors.Panel,
                 shape = RoundedCornerShape(4.dp),
                 elevation = 4.dp
             ) {
                 Text(
                     text = hint,
                     modifier = Modifier.padding(8.dp),
-                    color = Color.White,
+                    color = AppColors.Text,
                     fontFamily = AppFonts.JBMono
                 )
             }
@@ -103,7 +103,7 @@ private fun SidebarButton(
                 )
                 .background(
                     color = if (hovered) {
-                        Color(0xFF4C5052)
+                        AppColors.HoverStrong
                     } else {
                         Color.Transparent
                     },
@@ -127,7 +127,7 @@ private fun SidebarSeparator() {
             .padding(vertical = 6.dp)
             .width(32.dp)
             .height(1.dp)
-            .background(Color(0xFF3A3A3A))
+            .background(AppColors.Divider)
     )
 }
 
@@ -160,7 +160,7 @@ fun Sidebar(
         modifier = Modifier
             .fillMaxHeight()
             .width(56.dp)
-            .background(Color(0xFF1E1E1E))
+            .background(AppColors.Background)
             .padding(vertical = 6.dp, horizontal = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {

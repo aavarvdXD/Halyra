@@ -24,6 +24,8 @@ import java.io.File
 
 import androidx.compose.material.*
 import androidx.compose.runtime.*
+import com.aavarvd.halyra.explorer.ExplorerPickerDialog
+import com.aavarvd.halyra.explorer.ExplorerPickerMode
 
 import kotlin.math.max
 import kotlin.math.min
@@ -39,6 +41,7 @@ fun App() {
     var currentFile by remember { mutableStateOf<File?>(null) }
     var text by remember { mutableStateOf(TextFieldValue(""))}
     var output by remember { mutableStateOf("") }
+    var pickerMode by remember { mutableStateOf<ExplorerPickerMode?>(null) }
     MaterialTheme(
         colors = darkColors(
             primary = Color(0xFF3C3F41),
@@ -72,12 +75,7 @@ fun App() {
                     Text("Run")
                 }
                 Button(
-                    onClick = {
-                        openFile()?.let { (file, content) ->
-                            currentFile = file
-                            text = TextFieldValue(content)
-                        }
-                    },
+                    onClick = { pickerMode = ExplorerPickerMode.OPEN_FILE },
                     colors = ButtonDefaults.buttonColors(
                         backgroundColor = Color(0xFF3C3F41),
                         contentColor = Color.White
@@ -99,7 +97,7 @@ fun App() {
                     if (currentFile != null) {
                         saveFile(currentFile!!, text.text)
                     } else {
-                        currentFile = saveFileAs(text.text)
+                        pickerMode = ExplorerPickerMode.SAVE_FILE
                     }
                 },
                     elevation = ButtonDefaults.elevation(
@@ -116,9 +114,7 @@ fun App() {
                 Spacer(Modifier.width(8.dp))
 
                 Button(
-                    onClick = {
-                        currentFile = saveFileAs(text.text)
-                    },
+                    onClick = { pickerMode = ExplorerPickerMode.SAVE_FILE },
                     elevation = ButtonDefaults.elevation(
                         defaultElevation = 0.dp,
                         pressedElevation = 0.dp,
@@ -176,6 +172,25 @@ fun App() {
                     .padding(8.dp),
                 color = Color(0xFFCCCCCC),
                 fontFamily = FontFamily.Monospace
+            )
+        }
+        pickerMode?.let { mode ->
+            ExplorerPickerDialog(
+                mode = mode,
+                initialDirectory = currentFile?.parentFile?.toPath(),
+                suggestedName = currentFile?.name ?: "Untitled.py",
+                onDismissRequest = { pickerMode = null },
+                onSelected = { path ->
+                    val file = path.toFile()
+                    if (mode == ExplorerPickerMode.OPEN_FILE) {
+                        currentFile = file
+                        text = TextFieldValue(file.readText())
+                    } else {
+                        saveFile(file, text.text)
+                        currentFile = file
+                    }
+                    pickerMode = null
+                },
             )
         }
     }

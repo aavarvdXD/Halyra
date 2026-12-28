@@ -16,11 +16,12 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.aavarvd.halyra.ui.AppColors
 
-private val PopupBackground = Color(0xFF303030)
-private val PopupBorder = Color(0xFF454545)
-private val SelectedBackground = Color(0xFF3D4652)
-private val MutedText = Color(0xFF858585)
+private val PopupBackground = AppColors.Panel
+private val PopupBorder = AppColors.Divider
+private val SelectedBackground = AppColors.Selection
+private val MutedText = AppColors.TextDim
 
 @Composable
 fun CompletionPopup(
@@ -60,7 +61,7 @@ fun CompletionPopup(
 
                 Text(
                     text = item.label,
-                    color = Color(0xFFE2E2E2),
+                    color = AppColors.Text,
                     fontFamily = FontFamily.Monospace,
                     fontSize = 13.sp,
                     fontWeight = if (selected) FontWeight.SemiBold
@@ -87,7 +88,7 @@ fun CompletionPopup(
         ) {
             Text(
                 text = "Enter",
-                color = Color(0xFFAAAAAA),
+                color = AppColors.TextDim,
                 fontSize = 10.sp,
                 fontWeight = FontWeight.Medium
             )

@@ -2,7 +2,9 @@ package com.aavarvd.halyra.io
 
 import androidx.compose.ui.text.input.TextFieldValue
 import com.aavarvd.halyra.AppState
+import com.aavarvd.halyra.ExplorerRequest
 import com.aavarvd.halyra.editor.EditorTab
+import com.aavarvd.halyra.explorer.ExplorerPickerMode
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -25,14 +27,19 @@ class FileManager(private val appState: AppState) {
     }
 
     fun openFileFromDialog() {
-        openFile()?.let { (file, content) ->
-            openFile(file, content)
+        appState.explorerRequest = ExplorerRequest(
+            mode = ExplorerPickerMode.OPEN_FILE,
+            initialDirectory = appState.activeTab?.file?.parentFile ?: appState.projectRoot,
+        ) { file ->
+            openFile(file)
         }
     }
 
     fun openProjectFolder() {
-        val folder = openFolder()
-        if (folder != null && folder.isDirectory) {
+        appState.explorerRequest = ExplorerRequest(
+            mode = ExplorerPickerMode.SELECT_FOLDER,
+            initialDirectory = appState.projectRoot,
+        ) { folder ->
             appState.projectRoot = folder
             appState.projectTreeVisible = true
         }
@@ -100,39 +107,78 @@ class FileManager(private val appState: AppState) {
             )
             appState.tabs[index] = current.copy(lastSavedText = current.text.text)
         } else {
-            saveFileAs(current.text.text, current.title)?.let {
-                appState.tabs[index] = current.copy(
-                    file = it,
-                    lastSavedText = current.text.text
-                )
-            }
+            requestSaveAs(current)
         }
     }
 
     fun saveCurrentFileAs() {
         val current = appState.activeTab ?: return
-        val index = appState.activeTabIndex
-        saveFileAs(current.text.text, current.title)?.let {
-            appState.tabs[index] = current.copy(
-                file = it,
-                lastSavedText = current.text.text
-            )
+        requestSaveAs(current)
+    }
+
+    private fun requestSaveAs(tab: EditorTab, onSaved: () -> Unit = {}) {
+        appState.explorerRequest = ExplorerRequest(
+            mode = ExplorerPickerMode.SAVE_FILE,
+            initialDirectory = tab.file?.parentFile ?: appState.projectRoot,
+            suggestedName = tab.title,
+        ) { file ->
+            val currentIndex = appState.tabs.indexOfFirst { it.id == tab.id }
+            val current = appState.tabs.getOrNull(currentIndex) ?: tab
+            saveFile(file, current.text.text)
+            if (currentIndex >= 0) {
+                appState.tabs[currentIndex] = current.copy(file = file, lastSavedText = current.text.text)
+            }
+            onSaved()
         }
+    }
+
+    fun saveModifiedTabsThen(onComplete: () -> Unit) {
+        val modifiedTabIds = appState.tabs.filter { it.isModified }.map { it.id }
+
+        fun saveNext(index: Int) {
+            if (index >= modifiedTabIds.size) {
+                onComplete()
+                return
+            }
+            val tabIndex = appState.tabs.indexOfFirst { it.id == modifiedTabIds[index] }
+            val tab = appState.tabs.getOrNull(tabIndex)
+            if (tab == null || !tab.isModified) {
+                saveNext(index + 1)
+                return
+            }
+            if (tab.file != null) {
+                saveFile(tab.file, tab.text.text)
+                appState.tabs[tabIndex] = tab.copy(lastSavedText = tab.text.text)
+                saveNext(index + 1)
+            } else {
+                requestSaveAs(tab) { saveNext(index + 1) }
+            }
+        }
+
+        saveNext(0)
     }
 
     fun closeTab(index: Int) {
         val tabToClose = appState.tabs[index]
-        appState.removeScrollStateFor(tabToClose)
 
         if (tabToClose.isModified) {
             if (tabToClose.file != null) {
                 saveFile(tabToClose.file, tabToClose.text.text)
             } else {
-                appState.activeTabIndex = index
-                saveCurrentFile()
+                requestSaveAs(tabToClose) {
+                    val savedTabIndex = appState.tabs.indexOfFirst { it.id == tabToClose.id }
+                    if (savedTabIndex >= 0) removeTab(savedTabIndex)
+                }
+                return
             }
         }
 
+        removeTab(index)
+    }
+
+    private fun removeTab(index: Int) {
+        val tab = appState.tabs[index]
+        appState.removeScrollStateFor(tab)
         if (appState.tabs.isNotEmpty()) {
             appState.tabs.removeAt(index)
             if (appState.activeTabIndex >= appState.tabs.size) {

@@ -3,12 +3,14 @@ package com.aavarvd.halyra.ui
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.HorizontalScrollbar
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollbarAdapter
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Icon
 import androidx.compose.material.Text
 import androidx.compose.material.icons.Icons
@@ -18,6 +20,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.toComposeImageBitmap
@@ -81,6 +84,7 @@ fun TabBar(
     val gitignoreIcon = remember { loadTabIcon("gitignore.svg") }
     val xmlIcon = remember { loadTabIcon("xml.svg") }
     val listState = rememberLazyListState()
+    val surfaceShape = RoundedCornerShape(8.dp)
 
     val tabsCount = tabs.size
     LaunchedEffect(activeTabIndex, tabsCount) {
@@ -92,7 +96,9 @@ fun TabBar(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(Color(0xFF252525))
+            .clip(surfaceShape)
+            .background(AppColors.Panel)
+            .border(1.dp, AppColors.Divider, surfaceShape)
     ) {
         Box(
             modifier = Modifier
@@ -116,7 +122,7 @@ fun TabBar(
                         modifier = Modifier
                             .fillMaxHeight()
                             .widthIn(min = 100.dp, max = 200.dp)
-                            .background(if (isActive) Color(0xFF2B2B2B) else Color(0xFF252525))
+                            .background(if (isActive) AppColors.Background else AppColors.Panel)
                             .clickable { onTabClick(index) }
                             .padding(horizontal = 8.dp),
                         verticalAlignment = Alignment.CenterVertically
@@ -129,7 +135,7 @@ fun TabBar(
 
                         Text(
                             text = tab.title + (if (tab.isModified) "*" else ""),
-                            color = if (isActive) Color.White else Color(0xFF888888),
+                            color = if (isActive) AppColors.Text else AppColors.TextDim,
                             fontSize = 12.sp,
                             maxLines = 1,
                             fontFamily = AppFonts.Inter,
@@ -139,7 +145,7 @@ fun TabBar(
                         Icon(
                             imageVector = Icons.Default.Close,
                             contentDescription = "Close Tab",
-                            tint = if (isActive) Color.White else Color(0xFF888888),
+                            tint = if (isActive) AppColors.Text else AppColors.TextDim,
                             modifier = Modifier
                                 .size(14.dp)
                                 .clickable { onTabClose(index) }
@@ -151,7 +157,7 @@ fun TabBar(
                                 .fillMaxHeight()
                                 .width(1.dp)
                                 .padding(vertical = 8.dp)
-                                .background(Color(0xFF333333))
+                                .background(AppColors.Divider)
                         )
                     }
                 }
@@ -168,8 +174,8 @@ fun TabBar(
                 thickness = 2.dp,
                 shape = androidx.compose.foundation.shape.RoundedCornerShape(1.dp),
                 hoverDurationMillis = 300,
-                unhoverColor = Color(0xFF444444),
-                hoverColor = Color(0xFF666666)
+                unhoverColor = AppColors.ScrollIdle,
+                hoverColor = AppColors.ScrollHover
             )
         )
     }
