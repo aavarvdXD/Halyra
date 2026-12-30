@@ -48,7 +48,7 @@ compose.desktop {
                 else -> arrayOf(TargetFormat.Deb)
             })
             packageName = "Halyra"
-            packageVersion = "0.0.2"
+            packageVersion = "1.0.0"
             macOS {
                 packageVersion = "1.0.0"
                 dmgPackageVersion = "1.0.0"

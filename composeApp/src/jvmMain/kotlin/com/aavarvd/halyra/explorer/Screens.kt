@@ -757,8 +757,6 @@ private fun GridCell(e: FileEntry, s: ExplorerState) {
     }
 }
 
-// ---------- rename ----------
-
 @Composable
 private fun RenameField(e: FileEntry, s: ExplorerState, modifier: Modifier = Modifier, center: Boolean = false) {
     val dot = e.name.lastIndexOf('.')
@@ -804,8 +802,6 @@ private fun RenameField(e: FileEntry, s: ExplorerState, modifier: Modifier = Mod
     )
 }
 
-// ---------- scrolling helpers ----------
-
 private suspend fun LazyListState.reveal(idx: Int) {
     val vis = layoutInfo.visibleItemsInfo
     if (vis.isEmpty()) {
@@ -827,10 +823,6 @@ private suspend fun LazyGridState.reveal(idx: Int) {
     val last = vis.last().index
     if (idx <= first) scrollToItem(idx) else if (idx >= last) scrollToItem(max(0, idx - (vis.size - 2)))
 }
-
-// =====================================================================
-// Status bar
-// =====================================================================
 
 @Composable
 private fun StatusBar(s: ExplorerState) {

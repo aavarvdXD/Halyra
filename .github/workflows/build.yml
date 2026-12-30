@@ -3,6 +3,8 @@ name: Build Distributables
 on:
   push:
     branches: [ main, master ]
+    tags:
+      - 'v*'
   pull_request:
     branches: [ main, master ]
 
@@ -78,4 +80,53 @@ jobs:
         with:
           name: halyra-macos
           path: composeApp/build/compose/binaries/main/
+
+
+  release:
+    needs: [linux, windows, macos]
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download Linux artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: halyra-linux
+          path: release-assets/linux
+
+      - name: Download Windows artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: halyra-windows
+          path: release-assets/windows
+
+      - name: Download macOS artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: halyra-macos
+          path: release-assets/macos
+
+      - name: Package builds
+        run: |
+          cd release-assets/linux
+          zip -r ../../Halyra-linux.zip .
+          cd ../windows
+          zip -r ../../Halyra-windows.zip .
+          cd ../macos
+          zip -r ../../Halyra-macos.zip .
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: Halyra ${{ github.ref_name }}
+          generate_release_notes: true
+          files: |
+            Halyra-linux.zip
+            Halyra-windows.zip
+            Halyra-macos.zip
+
 
