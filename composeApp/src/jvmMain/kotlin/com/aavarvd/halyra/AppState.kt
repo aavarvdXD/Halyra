@@ -9,6 +9,7 @@ import com.aavarvd.halyra.io.PythonProcess
 import kotlinx.coroutines.Job
 import java.io.File
 import com.aavarvd.halyra.io.ShellProcess
+import com.aavarvd.halyra.update.UpdateInfo
 import kotlinx.coroutines.launch
 
 data class ExplorerRequest(
@@ -36,7 +37,6 @@ class AppState {
     var showExitConfirmation by mutableStateOf(false)
     var showFolderSelectionWarning by mutableStateOf(false)
     var terminalHeightPx by mutableStateOf(0f)
-
     val selectedFiles = mutableStateListOf<java.io.File>()
     var clipboardFiles by mutableStateOf<List<java.io.File>>(emptyList())
     var isCutOperation by mutableStateOf(false)
@@ -49,6 +49,8 @@ class AppState {
     var pendingLargeFile by mutableStateOf<File?>(null)
     var pasteErrorMessage by mutableStateOf<String?>(null)
     var projectTreeRefreshTrigger by mutableStateOf(0)
+    var availableUpdate by mutableStateOf<UpdateInfo?>(null)
+    var updateCheckCompleted by mutableStateOf(false)
 
     private val scrollStates = mutableMapOf<Long, ScrollState>()
 
@@ -84,6 +86,4 @@ class AppState {
 }
 
 @Composable
-fun rememberAppState(): AppState {
-    return remember { AppState() }
-}
+fun rememberAppState(): AppState { return remember { AppState() } }

@@ -28,6 +28,10 @@ import com.aavarvd.halyra.ui.*
 import com.aavarvd.halyra.AppState.BottomPanelTab
 import com.aavarvd.halyra.settings.SettingsWindow
 import com.aavarvd.halyra.explorer.ExplorerPickerDialog
+import com.aavarvd.halyra.update.UpdateChecker
+import com.aavarvd.halyra.update.UpdateNotification
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ensureActive
 
 @Composable
 fun WindowScope.App(
@@ -53,16 +57,22 @@ fun WindowScope.App(
     }
 
     LaunchedEffect(Unit) {
-        appState.terminalHeightPx = with(density) { 160.dp.toPx() }
+        try { appState.availableUpdate = UpdateChecker.checkForUpdate() }
+        catch (e: Exception) {
+            if (e is CancellationException) ensureActive()
+            println("Update check failed: ${e.message}")
+        }
+        finally { appState.updateCheckCompleted = true }
     }
+
+    LaunchedEffect(Unit) { appState.terminalHeightPx = with(density) { 160.dp.toPx() } }
 
     LaunchedEffect(closeRequested) {
         if (closeRequested) {
-            if (appState.anyModified) {
+            if (appState.anyModified)
                 appState.showExitConfirmation = true
-            } else {
+            else
                 handleCloseRequest()
-            }
         }
     }
 
@@ -76,15 +86,8 @@ fun WindowScope.App(
     AppTheme {
         Box(modifier = Modifier.fillMaxSize()) {
             Column(modifier = Modifier.fillMaxSize()) {
-                if (useCustomTitlebar) {
-                    AppTitleBar(windowState) {
-                        if (appState.anyModified) {
-                            appState.showExitConfirmation = true
-                        } else {
-                            handleCloseRequest()
-                        }
-                    }
-                }
+                if (useCustomTitlebar)
+                    AppTitleBar(windowState) { if (appState.anyModified) appState.showExitConfirmation = true else handleCloseRequest() }
 
                 Row(
                     modifier = Modifier
@@ -100,18 +103,17 @@ fun WindowScope.App(
                                 onNew = { fileManager.newFile() },
                                 onOpen = { fileManager.openFileFromDialog() },
                                 onFind = {
-                                    appState.searchState = if (appState.searchState.visible && !appState.searchState.replaceMode) {
+                                    appState.searchState = if (appState.searchState.visible && !appState.searchState.replaceMode)
                                         SearchState()
-                                    } else {
+                                    else
                                         appState.searchState.copy(visible = true, replaceMode = false)
-                                    }
                                 },
                                 onFindReplace = {
-                                    appState.searchState = if (appState.searchState.visible && appState.searchState.replaceMode) {
+                                    appState.searchState = if (appState.searchState.visible && appState.searchState.replaceMode)
                                         SearchState()
-                                    } else {
+                                    else
                                         appState.searchState.copy(visible = true, replaceMode = true)
-                                    }
+
                                 }
                             )
                         }
@@ -129,36 +131,34 @@ fun WindowScope.App(
                         isRunning = appState.pythonProcess != null,
                         onSave = { fileManager.saveCurrentFile() },
                         onShowOutput = {
-                            if (appState.shellVisible && appState.bottomPanelTab == BottomPanelTab.OUTPUT) {
+                            if (appState.shellVisible && appState.bottomPanelTab == BottomPanelTab.OUTPUT)
                                 appState.shellVisible = false
-                            } else {
+                            else {
                                 appState.shellVisible = true
                                 appState.bottomPanelTab = BottomPanelTab.OUTPUT
                             }
                         },
                         onShowTerminal = {
-                            if (appState.shellVisible && appState.bottomPanelTab == BottomPanelTab.TERMINAL) {
+                            if (appState.shellVisible && appState.bottomPanelTab == BottomPanelTab.TERMINAL)
                                 appState.shellVisible = false
-                            } else {
+                            else {
                                 appState.shellVisible = true
                                 appState.bottomPanelTab = BottomPanelTab.TERMINAL
-                                if (appState.shellProcess == null || appState.shellProcess?.isRunning() != true) {
+                                if (appState.shellProcess == null || appState.shellProcess?.isRunning() != true)
                                     appState.startShell(coroutineScope)
-                                }
                             }
                         },
                         onToggleProjectTree = {
-                            if (appState.projectRoot == null) {
+                            if (appState.projectRoot == null)
                                 appState.showFolderSelectionWarning = true
-                            } else {
+                            else
                                 appState.projectTreeVisible = !appState.projectTreeVisible
-                            }
                         },
                         onSetting = { showSettings = true },
                         onOpenFolder = { fileManager.openProjectFolder() },
                     )
 
-                    if (appState.projectTreeVisible) {
+                    if (appState.projectTreeVisible)
                         appState.projectRoot?.let { root ->
                             FileTree(
                                 root = root,
@@ -166,7 +166,6 @@ fun WindowScope.App(
                                 fileManager = fileManager
                             )
                         }
-                    }
 
                     Column(
                         modifier = Modifier
@@ -196,9 +195,9 @@ fun WindowScope.App(
                             )
                         }
 
-                        if (appState.tabs.isEmpty()) {
+                        if (appState.tabs.isEmpty())
                             NoFileOpenedView()
-                        } else {
+                        else {
                             val activeTab = appState.activeTab!!
 
                             val editorScrollState = appState.scrollStateFor(activeTab)
@@ -226,11 +225,8 @@ fun WindowScope.App(
                                     caretBottom = with(density) { 8.dp.toPx() } + cursorRect.bottom,
                                 )
 
-                                if (scrollTarget != null) {
-                                    editorScrollState.animateScrollTo(
-                                        scrollTarget.coerceIn(0, editorScrollState.maxValue)
-                                    )
-                                }
+                                if (scrollTarget != null)
+                                    editorScrollState.animateScrollTo(scrollTarget.coerceIn(0, editorScrollState.maxValue))
                             }
 
                             val lineCount = activeTab.text.text.lineSequence().count().coerceAtLeast(1)
@@ -264,10 +260,7 @@ fun WindowScope.App(
                                 }
                             }
                         }
-
-                        if (appState.shellVisible) {
-                            Terminal(appState)
-                        }
+                        if (appState.shellVisible) Terminal(appState)
                     }
                 }
             }
@@ -292,6 +285,11 @@ fun WindowScope.App(
                     }
                 }
             }
+            if (appState.updateCheckCompleted && appState.availableUpdate != null)
+                UpdateNotification(
+                    updateInfo = appState.availableUpdate!!,
+                    onDismiss = { appState.availableUpdate = null },
+                )
         }
 
         if (appState.showExitConfirmation)
