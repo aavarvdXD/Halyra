@@ -47,11 +47,11 @@ compose.desktop {
             val osName = System.getProperty("os.name").lowercase()
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
             packageName = "Halyra"
-            packageVersion = "2.4"
+            packageVersion = "2.4.0"
             macOS {
-                packageVersion = "2.4"
-                dmgPackageVersion = "2.4"
-                pkgPackageVersion = "2.4"
+                packageVersion = "2.4.0"
+                dmgPackageVersion = "2.4.0"
+                pkgPackageVersion = "2.4.0"
             }
             windows {
                 menu = true
