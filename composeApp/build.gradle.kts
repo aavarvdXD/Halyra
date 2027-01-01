@@ -56,7 +56,7 @@ compose.desktop {
             windows {
                 menu = true
                 shortcut = true
-                upgradeUuid = ""
+                upgradeUuid = "0272e65c-a022-4e71-8b7d-54e31efd3949"
             }
             linux {
                 shortcut = true
