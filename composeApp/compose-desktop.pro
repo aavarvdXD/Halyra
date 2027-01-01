@@ -1,0 +1,5 @@
+-dontwarn org.osgi.annotation.bundle.**
+-dontwarn aQute.bnd.annotation.**
+-dontwarn com.google.errorprone.annotations.**
+-dontwarn java.lang.invoke.MethodHandle
+-keep enum com.github.weisj.jsvg.** { *; }

@@ -39,20 +39,27 @@ compose.desktop {
     application {
         mainClass = "com.aavarvd.halyra.MainKt"
 
+        buildTypes.release.proguard {
+            configurationFiles.from(project.file("compose-desktop.pro"))
+        }
+
         nativeDistributions {
             val osName = System.getProperty("os.name").lowercase()
-            targetFormats(*when {
-                osName.contains("windows") -> arrayOf(TargetFormat.Msi, TargetFormat.Exe)
-                osName.contains("linux") -> arrayOf(TargetFormat.Deb, TargetFormat.Rpm)
-                osName.contains("mac") -> arrayOf(TargetFormat.Pkg, TargetFormat.Dmg)
-                else -> arrayOf(TargetFormat.Deb)
-            })
+            targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
             packageName = "Halyra"
-            packageVersion = "1.0.0"
+            packageVersion = "2.4"
             macOS {
-                packageVersion = "1.0.0"
-                dmgPackageVersion = "1.0.0"
-                pkgPackageVersion = "1.0.0"
+                packageVersion = "2.4"
+                dmgPackageVersion = "2.4"
+                pkgPackageVersion = "2.4"
+            }
+            windows {
+                menu = true
+                shortcut = true
+                upgradeUuid = ""
+            }
+            linux {
+                shortcut = true
             }
             modules("java.instrument", "jdk.unsupported")
         }

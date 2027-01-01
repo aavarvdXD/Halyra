@@ -1,4 +1,4 @@
-name: Build Distributables
+name: Build Installers
 
 on:
   push:
@@ -23,17 +23,18 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Install binutils
-        run: sudo apt-get update && sudo apt-get install -y binutils
+      - name: Install packaging tools
+        run: sudo apt-get update && sudo apt-get install -y binutils fakeroot
 
-      - name: Build Linux distributable
-        run: ./gradlew :composeApp:createDistributable
+      - name: Build Linux installer
+        run: ./gradlew :composeApp:packageDeb
 
-      - name: Upload Linux artifact
+      - name: Upload Linux installer
         uses: actions/upload-artifact@v4
         with:
           name: halyra-linux
-          path: composeApp/build/compose/binaries/main/
+          path: composeApp/build/compose/binaries/main/deb/*.deb
+          if-no-files-found: error
 
   windows:
     runs-on: windows-latest
@@ -49,14 +50,15 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build Windows distributable
-        run: .\gradlew.bat :composeApp:createDistributable
+      - name: Build Windows installer
+        run: .\gradlew.bat :composeApp:packageMsi
 
-      - name: Upload Windows artifact
+      - name: Upload Windows installer
         uses: actions/upload-artifact@v4
         with:
           name: halyra-windows
-          path: composeApp/build/compose/binaries/main/
+          path: composeApp/build/compose/binaries/main/msi/*.msi
+          if-no-files-found: error
 
   macos:
     runs-on: macos-latest
@@ -72,15 +74,15 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build macOS distributable
-        run: ./gradlew :composeApp:createDistributable
+      - name: Build macOS installer
+        run: ./gradlew :composeApp:packageDmg
 
-      - name: Upload macOS artifact
+      - name: Upload macOS installer
         uses: actions/upload-artifact@v4
         with:
           name: halyra-macos
-          path: composeApp/build/compose/binaries/main/
-
+          path: composeApp/build/compose/binaries/main/dmg/*.dmg
+          if-no-files-found: error
 
   release:
     needs: [linux, windows, macos]
@@ -91,32 +93,12 @@ jobs:
       contents: write
 
     steps:
-      - name: Download Linux artifact
+      - name: Download installers
         uses: actions/download-artifact@v4
         with:
-          name: halyra-linux
-          path: release-assets/linux
-
-      - name: Download Windows artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: halyra-windows
-          path: release-assets/windows
-
-      - name: Download macOS artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: halyra-macos
-          path: release-assets/macos
-
-      - name: Package builds
-        run: |
-          cd release-assets/linux
-          zip -r ../../Halyra-linux.zip .
-          cd ../windows
-          zip -r ../../Halyra-windows.zip .
-          cd ../macos
-          zip -r ../../Halyra-macos.zip .
+          path: release-assets
+          pattern: halyra-*
+          merge-multiple: true
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
@@ -124,9 +106,8 @@ jobs:
           tag_name: ${{ github.ref_name }}
           name: Halyra ${{ github.ref_name }}
           generate_release_notes: true
+          fail_on_unmatched_files: true
           files: |
-            Halyra-linux.zip
-            Halyra-windows.zip
-            Halyra-macos.zip
-
-
+            release-assets/*.deb
+            release-assets/*.msi
+            release-assets/*.dmg
